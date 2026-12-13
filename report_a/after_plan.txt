@@ -1,0 +1,30 @@
+Limit  (cost=17367.05..17367.10 rows=20 width=158) (actual time=28.910..28.914 rows=20.00 loops=1)
+  Buffers: shared hit=4846 read=5224
+  ->  Sort  (cost=17367.05..17368.10 rows=420 width=158) (actual time=28.909..28.911 rows=20.00 loops=1)
+        Sort Key: (count(*)) DESC, s.song_id
+        Sort Method: quicksort  Memory: 26kB
+        Buffers: shared hit=4846 read=5224
+        ->  HashAggregate  (cost=17351.68..17355.88 rows=420 width=158) (actual time=28.884..28.890 rows=27.00 loops=1)
+              Group Key: s.song_id
+              Batches: 1  Memory Usage: 48kB
+              Buffers: shared hit=4846 read=5224
+              ->  Hash Join  (cost=275.10..17306.49 rows=9037 width=150) (actual time=2.437..27.602 rows=10040.00 loops=1)
+                    Hash Cond: (p.track_id = s.song_id)
+                    Buffers: shared hit=4846 read=5224
+                    ->  Bitmap Heap Scan on plays p  (cost=255.65..17263.08 rows=9037 width=4) (actual time=2.406..25.703 rows=10040.00 loops=1)
+                          Recheck Cond: ((user_id = 1) AND (played_at >= '2025-01-01 00:00:00'::timestamp without time zone) AND (played_at < '2026-01-01 00:00:00'::timestamp without time zone))
+                          Heap Blocks: exact=10028
+                          Buffers: shared hit=4845 read=5224
+                          ->  Bitmap Index Scan on idx_plays_user_played_at  (cost=0.00..253.39 rows=9037 width=0) (actual time=1.368..1.368 rows=10040.00 loops=1)
+                                Index Cond: ((user_id = 1) AND (played_at >= '2025-01-01 00:00:00'::timestamp without time zone) AND (played_at < '2026-01-01 00:00:00'::timestamp without time zone))
+                                Index Searches: 1
+                                Buffers: shared read=41
+                    ->  Hash  (cost=14.20..14.20 rows=420 width=150) (actual time=0.022..0.023 rows=27.00 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on songs s  (cost=0.00..14.20 rows=420 width=150) (actual time=0.014..0.016 rows=27.00 loops=1)
+                                Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=34 read=1
+Planning Time: 0.691 ms
+Execution Time: 29.040 ms
